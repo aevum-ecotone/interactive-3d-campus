@@ -1,0 +1,33 @@
+# Test and build output
+test-results/
+_site/
+_pages_root/
+pages-verification*.json
+.inline-check.js
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Raw capture and processing scratch (register approved outputs explicitly via manifest/LFS)
+capture-raw/
+processing-work/
+*.tmp.ply
+*.tmp.las
+*.tmp.laz

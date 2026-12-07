@@ -1,0 +1,9 @@
+# Replace @aevum-ecotone/maintainers with the repository's actual team when available.
+* @aevum-ecotone
+.github/workflows/ @aevum-ecotone
+.github/agents/ @aevum-ecotone
+index.html @aevum-ecotone
+assets/ @aevum-ecotone
+apps/reality-client/ @aevum-ecotone
+docs/*ACQUISITION* @aevum-ecotone
+docs/*ASSET* @aevum-ecotone

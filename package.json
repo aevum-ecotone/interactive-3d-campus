@@ -1,0 +1,14 @@
+{
+  "name": "interactive-3d-campus-governance",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Governed hybrid reality-capture campus, GLB interaction, and character asset pipeline",
+  "type": "module",
+  "scripts": {
+    "validate": "node scripts/validate_repository.mjs && python3 scripts/validate_assets.py",
+    "validate:assets": "python3 scripts/validate_assets.py",
+    "test:legacy": "python3 tests/smoke_test.py && python3 tests/reality_flow_test.py",
+    "hooks:install": "bash scripts/setup-hooks.sh"
+  },
+  "engines": { "node": ">=22" }
+}
