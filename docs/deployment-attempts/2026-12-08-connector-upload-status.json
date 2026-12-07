@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-12-08T02:20:38+08:00",
+  "repository": "aevum-ecotone/interactive-3d-campus",
+  "defaultBranch": "main",
+  "targetBranch": "reality-campus-rebuild",
+  "targetBranchTip": "636c441113059e5b1eda37fc4af8826e81764738",
+  "repositoryPrivate": true,
+  "repositoryVisibility": "private",
+  "pagesExpectedUrl": "https://aevum-ecotone.github.io/interactive-3d-campus/",
+  "pagesPublicCheck": 404,
+  "repositoryPublicCheck": 404,
+  "projectStatus": "data-blocked",
+  "publicDeploymentVerified": false,
+  "mainBootstrapCommit": "5a8c2a5aaffb44e8b0d135019ee054284400b74a",
+  "singleRemainingExternalAction": "Change repository visibility to Public",
+  "claim": "No successful public GitHub Pages deployment is claimed."
+}

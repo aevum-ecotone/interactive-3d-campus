@@ -2,7 +2,7 @@
 
 ## Current state: **DATA-BLOCKED**
 
-GitHub Pages deployment is configured for a **public repository**, but it was not completed from this execution environment: the GitHub visibility API and Git push were blocked by sandbox policy with HTTP 403, and the expected Pages URL did not load. See [`docs/deployment-attempts/2026-12-08-github-pages.md`](docs/deployment-attempts/2026-12-08-github-pages.md). No deployment claim is made.
+The complete Pages-ready text project is committed to `reality-campus-rebuild` and has been read back through the GitHub API. GitHub repository metadata still reports `private: true` and `visibility: private`; the public repository and expected Pages URL therefore return 404. A bootstrap workflow now exists on `main` and listens for GitHub's `public` repository event. Once repository visibility is changed to **Public**, it checks out `reality-campus-rebuild`, validates the governed project, enables/configures Pages, deploys the truthful status site, and verifies the public URL and GLB/KTX2/WASM MIME behavior. See [`docs/deployment-attempts/2026-12-08-connector-upload-status.md`](docs/deployment-attempts/2026-12-08-connector-upload-status.md). No successful public deployment is claimed yet.
 
 This repository no longer presents the former procedural box campus as the product. The target is a reality-grounded, game-explorable campus built from approved field capture and building data. No real campus photos, scans, GCPs, BIM, or approved production character binary are present yet, so a realistic vertical slice has **not** been implemented and is not claimed.
 
@@ -65,7 +65,7 @@ npm run validate
 npm run hooks:install
 ```
 
-GLB and KTX2 are allowed. The hooks and Actions now reject **unmanifested**, unlicensed, mis-scaled, invalid, or unreviewed assets rather than rejecting all external assets.
+GLB and KTX2 are allowed. Hooks and Actions reject unmanifested, unlicensed, mis-scaled, invalid, or unreviewed assets rather than rejecting all external assets.
 
 ## What is implemented
 
@@ -76,6 +76,7 @@ GLB and KTX2 are allowed. The hooks and Actions now reject **unmanifested**, unl
 - Binary/manifest validator and Git LFS policy.
 - Reality client contracts that refuse to start before production assets exist.
 - Updated hooks, Actions, agents, instructions, visual acceptance, and performance budgets.
+- Public-event Pages bootstrap on `main`, targeting `reality-campus-rebuild`.
 
 ## What is not implemented
 
@@ -84,5 +85,6 @@ GLB and KTX2 are allowed. The hooks and Actions now reject **unmanifested**, unl
 - No downloaded and inspected production character GLB.
 - No photorealistic playable vertical slice.
 - No walkthrough video, reference-photo comparison, or production performance trace.
+- No verified public Pages deployment while the repository remains private.
 
 The repository remains data-blocked until approved source data is supplied or acquired. This is a deliberate quality gate, not a fallback to generic assets.
