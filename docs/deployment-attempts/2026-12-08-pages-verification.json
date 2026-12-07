@@ -1,0 +1,13 @@
+{
+  "baseUrl": "https://aevum-ecotone.github.io/interactive-3d-campus/",
+  "checks": [],
+  "success": false,
+  "error": "GET failed after 12 attempts: https://aevum-ecotone.github.io/interactive-3d-campus/: HTTP Error 403: Forbidden",
+  "push": {
+    "remote": "https://github.com/aevum-ecotone/interactive-3d-campus.git",
+    "branch": "reality-campus-rebuild",
+    "success": false,
+    "error": "Request blocked by sandbox policy; HTTP 403"
+  },
+  "claim": "No successful GitHub Pages deployment is claimed."
+}
