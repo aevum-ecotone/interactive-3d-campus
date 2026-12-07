@@ -1,0 +1,113 @@
+name: Deploy reality-campus-rebuild when repository becomes public
+
+on:
+  public:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Require public visibility
+        env:
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+          REPOSITORY_VISIBILITY: ${{ github.event.repository.visibility }}
+        run: |
+          echo "repository visibility: $REPOSITORY_VISIBILITY; private: $REPOSITORY_PRIVATE"
+          if [[ "$REPOSITORY_PRIVATE" != "false" || "$REPOSITORY_VISIBILITY" != "public" ]]; then
+            echo 'This deployment starts only after the repository is public.' >&2
+            exit 1
+          fi
+      - name: Check out the prepared Pages branch
+        uses: actions/checkout@v4
+        with:
+          ref: reality-campus-rebuild
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate repository and governed asset state
+        run: npm run validate
+      - name: Configure GitHub Pages and resolve project base path
+        id: pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Build truthful status site
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          BRANCH_SHA="$(git rev-parse HEAD)"
+          python scripts/build_pages.py \
+            --output _site \
+            --base-path "$PAGES_BASE_PATH/" \
+            --sha "$BRANCH_SHA" \
+            --ref "refs/heads/reality-campus-rebuild"
+      - name: Assert disclosure and base path
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          site = Path('_site')
+          data = json.loads((site / 'deployment.json').read_text())
+          expected = os.environ['PAGES_BASE_PATH'].rstrip('/') + '/'
+          assert data['basePath'] == expected
+          assert data['status'] == 'data-blocked'
+          assert data['productionAssetsPublished'] is False
+          assert data['legacyPrototypePublished'] is False
+          assert f'<base href="{expected}">' in (site / 'index.html').read_text()
+          assert not (site / 'legacy').exists()
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: reality-campus-rebuild
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify public site and binary MIME behavior
+        run: python scripts/verify_pages.py "${{ needs.deploy.outputs.page_url }}" --report pages-verification.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pages-verification-on-public
+          path: pages-verification.json
+          if-no-files-found: warn
+          retention-days: 30
