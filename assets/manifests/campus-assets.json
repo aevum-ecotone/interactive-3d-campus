@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "2.0.0",
+  "project": "interactive-3d-campus",
+  "status": "data-blocked",
+  "world": {
+    "authoritativeCrs": null,
+    "verticalDatum": null,
+    "localFrame": "ENU_Y_UP_METERS",
+    "originFile": "assets/world-origin.json"
+  },
+  "productionFallbackAllowed": false,
+  "realityBase": [],
+  "buildings": [],
+  "characters": [],
+  "props": [],
+  "requiredBeforeVerticalSlice": [
+    "approved_source_data",
+    "gcp_and_checkpoint_report",
+    "world_origin",
+    "representative_building_capture",
+    "interior_scan_or_bim",
+    "licensed_skinned_character",
+    "reference_checkpoint_photos"
+  ],
+  "notes": [
+    "No production asset is present yet.",
+    "The legacy procedural prototype must never be loaded as a production fallback."
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "status": "unresolved",
+  "epsg": null,
+  "verticalDatum": null,
+  "origin": { "easting": null, "northing": null, "elevation": null },
+  "runtimeFrame": "ENU_Y_UP_METERS",
+  "source": null,
+  "approvedBy": null,
+  "note": "Populate only from approved survey/GIS control data."
+}

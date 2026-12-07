@@ -1,0 +1,25 @@
+{
+  "candidates": [
+    {
+      "id": "CHR_MAYA_LOCOMOTION_CC0",
+      "kind": "character",
+      "title": "Locomotion collection - Maya 3D Person, Animated",
+      "sourceUrl": "https://www.innerscene.com/tools/library/3d-parts/locomotion-collection-maya-3d-person-animated-1499b2fd",
+      "downloadUrl": "https://www.innerscene.com/api/library/locomotion-collection-maya-3d-person-animated-1499b2fd/download",
+      "reportedFormat": "GLB",
+      "reportedSizeMB": 20.3,
+      "reportedLicense": "CC0-1.0",
+      "reportedClips": ["idle", "relaxed walk", "brisk walk", "jog", "run", "carry walk", "sit/stand"],
+      "status": "candidate-download-blocked",
+      "verification": {
+        "pageReviewed": true,
+        "binaryDownloaded": false,
+        "checksum": null,
+        "skeletonInspected": false,
+        "clipsInspected": false,
+        "visualAccepted": false
+      },
+      "note": "The sandbox blocks the download with HTTP 403. Candidate evidence does not make this a production asset."
+    }
+  ]
+}
