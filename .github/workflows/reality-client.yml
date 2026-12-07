@@ -1,0 +1,47 @@
+name: Reality client build
+
+on:
+  pull_request:
+    paths:
+      - 'apps/reality-client/**'
+      - 'assets/manifests/**'
+      - '.github/workflows/reality-client.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  readiness:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.status.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: status
+        shell: bash
+        run: |
+          STATUS=$(python -c "import json; print(json.load(open('assets/manifests/campus-assets.json'))['status'])")
+          if [[ "$STATUS" == "vertical-slice" || "$STATUS" == "production" ]]; then echo 'ready=true' >> "$GITHUB_OUTPUT"; else echo 'ready=false' >> "$GITHUB_OUTPUT"; fi
+          echo "manifest status: $STATUS"
+
+  build:
+    needs: readiness
+    if: needs.readiness.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/reality-client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/reality-client/package-lock.json
+      - name: Require a reviewed lockfile
+        run: test -f package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build

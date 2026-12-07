@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+echo "[pre-push] Running reality-campus governance and asset validation..."
+node scripts/validate_repository.mjs
+python3 scripts/validate_assets.py
+STATUS=$(python3 -c "import json; print(json.load(open('assets/manifests/campus-assets.json'))['status'])")
+if [[ "$STATUS" == "data-blocked" ]]; then
+  echo "[pre-push] Manifest is data-blocked. No reality vertical-slice completion claim is permitted."
+else
+  echo "[pre-push] Manifest status is $STATUS; CI must run the applicable client and walkthrough jobs."
+fi
+echo "[pre-push] Passed."

@@ -1,0 +1,123 @@
+name: Deploy current project status to GitHub Pages
+
+on:
+  push:
+    branches: [main, reality-campus-rebuild]
+    paths:
+      - 'index.html'
+      - 'README.md'
+      - 'docs/**'
+      - 'schemas/**'
+      - 'assets/manifests/**'
+      - 'assets/world-origin.json'
+      - 'assets/sources/candidates.json'
+      - 'scripts/build_pages.py'
+      - 'scripts/verify_pages.py'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - name: Require a public repository
+        env:
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+          REPOSITORY_VISIBILITY: ${{ github.event.repository.visibility }}
+        run: |
+          echo "repository visibility: $REPOSITORY_VISIBILITY; private: $REPOSITORY_PRIVATE"
+          if [[ "$REPOSITORY_PRIVATE" != "false" || "$REPOSITORY_VISIBILITY" != "public" ]]; then
+            echo 'GitHub Pages deployment requires this repository to be public.' >&2
+            exit 1
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate repository and governed asset state
+        run: npm run validate
+      - name: Configure GitHub Pages and resolve project base path
+        id: pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Build status site without legacy or fake production assets
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          python scripts/build_pages.py \
+            --output _site \
+            --base-path "$PAGES_BASE_PATH/" \
+            --sha "$GITHUB_SHA" \
+            --ref "$GITHUB_REF"
+      - name: Assert project-site paths and artifact disclosure
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          site=Path('_site')
+          data=json.loads((site/'deployment.json').read_text())
+          expected=os.environ['PAGES_BASE_PATH'].rstrip('/')+'/'
+          assert data['basePath']==expected, (data['basePath'],expected)
+          assert data['status']=='data-blocked'
+          assert data['productionAssetsPublished'] is False
+          assert data['legacyPrototypePublished'] is False
+          html=(site/'index.html').read_text()
+          assert f'<base href="{expected}">' in html
+          assert not (site/'legacy').exists()
+          print('Artifact disclosure and base path verified:', expected)
+          PY
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify public URL, base path, disclosure, JSON, GLB, KTX2, and WASM MIME
+        run: python scripts/verify_pages.py "${{ needs.deploy.outputs.page_url }}" --report pages-verification.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pages-verification
+          path: pages-verification.json
+          if-no-files-found: warn
+          retention-days: 30

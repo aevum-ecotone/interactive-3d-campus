@@ -1,0 +1,46 @@
+name: Repository governance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: governance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate repository direction and disclosure
+        run: node scripts/validate_repository.mjs
+      - name: Validate governed assets and readiness gate
+        run: python scripts/validate_assets.py
+      - name: Ensure no untracked large source data was committed
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          bad=[]
+          for p in Path('.').rglob('*'):
+              if p.is_file() and '.git' not in p.parts and p.stat().st_size > 100*1024*1024:
+                  data=p.read_bytes()[:200]
+                  if b'version https://git-lfs.github.com/spec/v1' not in data:
+                      bad.append(str(p))
+          if bad:
+              raise SystemExit('Files over 100 MiB must use approved LFS: ' + ', '.join(bad))
+          PY

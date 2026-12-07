@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+echo "[pre-commit] Validating reality-campus governance and asset manifests..."
+node scripts/validate_repository.mjs
+python3 scripts/validate_assets.py
+if ! git diff --cached --check; then
+  echo "[pre-commit] Error: staged changes contain whitespace errors." >&2
+  exit 1
+fi
+for file in $(git diff --cached --name-only --diff-filter=ACM | grep -E '\.(glb|ktx2|ply|las|laz|e57|fbx|blend)$' || true); do
+  if [[ -f "$file" ]] && (( $(stat -c%s "$file") > 104857600 )); then
+    if ! head -c 200 "$file" | grep -q 'git-lfs.github.com/spec'; then
+      echo "[pre-commit] Error: $file exceeds 100 MiB and is not an LFS pointer." >&2
+      exit 1
+    fi
+  fi
+done
+echo "[pre-commit] Passed. GLB is allowed only when governed by the manifest."
